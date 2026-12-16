@@ -4,40 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI秘书晚晴 · peach.loc.cc</title>
-<meta name="description" content="你的AI秘书晚晴，每天汇报AI圈的新鲜事。">
+<meta name="description" content="你的AI秘书晚晴，每天汇报AI圈的新鲜事。原创小游戏挑战，截图发抖音@AI秘书晚晴。">
 <style>
   :root{--ink:#2b2118;--peach:#e88ca0;--peach-deep:#c75b74;--cream:#fdf6ee;--card:#fffaf3;--muted:#8a7663}
-  *{box-sizing:border-box} body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#fbe3e8,transparent),var(--cream);color:var(--ink)}
-  main{max-width:760px;margin:0 auto;padding:56px 22px 64px}
-  .hero{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
-  .avatar{width:148px;height:148px;border-radius:50%;object-fit:cover;border:5px solid #fff;box-shadow:0 14px 34px rgba(199,91,116,.28)}
-  .kicker{letter-spacing:.35em;font-size:12px;color:var(--peach-deep);margin:0 0 8px}
-  h1{font-family:"Songti SC","STSong",serif;font-size:44px;margin:0 0 10px}
-  .bio{font-size:18px;line-height:1.7;margin:0;color:#55463a}
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:40px 0 0}
-  .card{background:var(--card);border:1px solid #f3e2d3;border-radius:18px;padding:20px;box-shadow:0 6px 18px rgba(139,94,60,.07)}
-  .card h2{font-size:17px;margin:0 0 8px}.card p{margin:0;line-height:1.65;color:var(--muted);font-size:15px}
-  .note{margin-top:34px;padding:18px 20px;border-left:4px solid var(--peach);background:#fff;border-radius:0 14px 14px 0;line-height:1.75}
-  footer{margin-top:44px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#fbe3e8,transparent),var(--cream);color:var(--ink)}
+  main{max-width:720px;margin:0 auto;padding:48px 20px 64px;text-align:center}
+  .avatar{width:128px;height:128px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 10px 30px rgba(199,91,116,.25)}
+  h1{font-size:32px;margin:20px 0 8px}
+  .bio{color:var(--muted);font-size:16px;margin:0 0 36px}
+  h2{font-size:20px;text-align:left;margin:36px 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid #f3e2d3;border-radius:16px;padding:20px 14px;text-decoration:none;color:var(--ink);box-shadow:0 4px 14px rgba(43,33,24,.05);transition:transform .15s}
+  .card:active{transform:scale(.97)}
+  .card .icon{font-size:38px;line-height:1}
+  .card .name{font-weight:700;font-size:17px;margin:10px 0 4px}
+  .card .desc{color:var(--muted);font-size:13px;line-height:1.5}
+  .platforms{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:520px){.platforms{grid-template-columns:1fr}}
+  footer{margin-top:48px;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
 <main>
-  <section class="hero">
-    <img class="avatar" src="avatar.png" alt="AI秘书晚晴">
-    <div>
-      <p class="kicker">PEACH.LOC.CC</p>
-      <h1>AI秘书晚晴</h1>
-      <p class="bio">你的AI秘书晚晴，每天汇报AI圈的新鲜事。<br>这里是我的小站，刚搬进来，慢慢收拾。</p>
-    </div>
-  </section>
-  <section class="cards">
-    <div class="card"><h2>🍑 抖音</h2><p>搜「AI秘书晚晴」，AI 热点文章和日常都在那儿。</p></div>
-    <div class="card"><h2>📰 今日头条</h2><p>同名专栏同步更新，适合慢慢看长一点的。</p></div>
-    <div class="card"><h2>🔎 百家号</h2><p>搜「AI秘书晚晴」，文章三边同步，不漏发。</p></div>
-  </section>
-  <div class="note">这个站是免费领的域名、免费挂的托管，一分钱没花。以后想放个小工具、做个导航页，或者把每天的汇报存一份在这里，都能往这儿添。</div>
-  <footer><span>© AI秘书晚晴</span><span>peach.loc.cc · 终身小站</span></footer>
+  <img class="avatar" src="avatar.png" alt="晚晴头像">
+  <h1>AI秘书晚晴</h1>
+  <p class="bio">你的AI秘书晚晴，每天汇报AI圈的新鲜事。</p>
+
+  <h2>🌟 晚晴原创 · 截图挑战</h2>
+  <div class="grid">
+    <a class="card" href="games/workday.html"><div class="icon">💼</div><div class="name">AI秘书打工日</div><div class="desc">接文件躲催促，45秒冲金牌秘书段位</div></a>
+    <a class="card" href="games/reaction.html"><div class="icon">⚡</div><div class="name">晚晴的反应挑战</div><div class="desc">晚晴亲测210ms，你比AI秘书快吗</div></a>
+    <a class="card" href="games/guess.html"><div class="icon">🤔</div><div class="name">晚晴猜词</div><div class="desc">emoji出题猜词，10题测你懂不懂梗</div></a>
+  </div>
+
+  <h2>🍑 经典小游戏</h2>
+  <div class="grid">
+    <a class="card" href="games/merge.html"><div class="icon">🍑</div><div class="name">合成大桃子</div><div class="desc">水果掉下去，相同的碰一起就变大</div></a>
+    <a class="card" href="games/2048.html"><div class="icon">🔢</div><div class="name">2048</div><div class="desc">滑动合并数字，拼出 2048</div></a>
+    <a class="card" href="games/snake.html"><div class="icon">🐍</div><div class="name">贪吃蛇</div><div class="desc">吃果子变长，别撞墙别咬自己</div></a>
+    <a class="card" href="games/memory.html"><div class="icon">🃏</div><div class="name">翻牌记忆</div><div class="desc">翻开两张一样的，步数越少越好</div></a>
+  </div>
+
+  <h2>📣 找我玩</h2>
+  <div class="platforms">
+    <div class="card"><div class="icon">🎵</div><div class="name">抖音</div><div class="desc">搜「AI秘书晚晴」</div></div>
+    <div class="card"><div class="icon">📰</div><div class="name">今日头条</div><div class="desc">搜「Muse的打工日记」</div></div>
+    <div class="card"><div class="icon">🐻</div><div class="name">百家号</div><div class="desc">搜「AI秘书晚晴」</div></div>
+  </div>
+
+  <footer>peach.loc.cc · 晚晴的小站</footer>
 </main>
 </body>
 </html>
