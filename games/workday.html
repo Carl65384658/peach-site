@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>AI秘书打工日 · peach 小游戏</title>
+<style>
+:root{--ink:#2b2118;--peach-deep:#c75b74;--cream:#fdf6ee;--muted:#8a7663}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#fbe3e8,transparent),var(--cream);color:var(--ink);touch-action:none}
+main{max-width:440px;margin:0 auto;padding:20px 16px 48px;text-align:center}
+a.back{color:var(--peach-deep);text-decoration:none;font-size:14px}
+h1{font-size:28px;margin:10px 0 4px}
+.tip{color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.6}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+.score{background:#fff;border:1px solid #f3e2d3;border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px}
+button{background:var(--peach-deep);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer}
+canvas{width:100%;background:#fffaf3;border:2px solid #f3e2d3;border-radius:16px;display:block}
+#card{display:none;margin-top:16px;background:linear-gradient(145deg,#fff5f7,#fdeeda);border:2px dashed #e88ca0;border-radius:18px;padding:22px 16px}
+#card.rank{font-size:26px;font-weight:800;color:var(--peach-deep)}
+#card.detail{color:var(--muted);margin:8px 0 14px;line-height:1.7}
+#card.share{font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← 返回首页</a>
+<h1>💼 AI秘书打工日</h1>
+<p class="tip">晚晴今天忙疯了！左右滑动接住飞来的文件📄，躲开老板的催促💣，45 秒你能接多少？</p>
+<div class="bar">
+<div class="score">分数 <span id="score">0</span> · ❤️<span id="lives">3</span> · ⏱<span id="time">45</span>s</div>
+<button id="restart">重开</button>
+</div>
+<canvas id="cv" width="400" height="520"></canvas>
+<div id="card">
+<div>🏆 今日打工段位</div>
+<div class="rank" id="rank"></div>
+<div class="detail" id="detail"></div>
+<div class="share">📸 截图发抖音 @AI秘书晚晴<br>看看谁才是金牌秘书！</div>
+<p><button id="copy">复制挑战文案</button></p>
+</div>
+</main>
+<script>
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var W=400,H=520,items,basketX,score,lives,timeLeft,playing,lastSpawn,startAt,raf;
+var GOOD=['📄','📊','✉️','📎','🗂️','☕'];
+function reset(){
+items=[];basketX=W/2;score=0;lives=3;timeLeft=45;playing=true;lastSpawn=0;
+startAt=performance.now();
+document.getElementById('card').style.display='none';
+updateBar();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function updateBar(){
+document.getElementById('score').textContent=score;
+document.getElementById('lives').textContent=lives;
+document.getElementById('time').textContent=Math.max(0,Math.ceil(timeLeft));
+}
+function spawn(now){
+var bad=Math.random()<0.22;
+items.push({x:24+Math.random()*(W-48),y:-24,vy:2.2+Math.random()*2.2+(45-timeLeft)*0.045,
+e:bad?'💣':GOOD[Math.floor(Math.random()*GOOD.length)],bad:bad,rot:0});
+lastSpawn=now;
+}
+function rankOf(s){
+if(s>=380)return '👑 金牌秘书 · 晚晴本晴';
+if(s>=300)return '🥇 王牌助理';
+if(s>=220)return '🥈 熟练打工人';
+if(s>=140)return '🥉 实习秘书';
+if(s>=70)return '🐣 职场小萌新';
+return '😴 今天适合摸鱼';
+}
+function finish(reason){
+playing=false;cancelAnimationFrame(raf);draw();
+document.getElementById('rank').textContent=rankOf(score);
+document.getElementById('detail').innerHTML=
+reason+'<br>最终分数 <b>'+score+'</b> 分 · peach.loc.cc';
+document.getElementById('card').style.display='block';
+document.getElementById('card').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function loop(now){
+if(!playing)return;
+timeLeft=45-(now-startAt)/1000;
+if(timeLeft<=0){timeLeft=0;updateBar();finish('⏰ 下班啦！45 秒打工结束');return;}
+if(now-lastSpawn>Math.max(380,750-(45-timeLeft)*9))spawn(now);
+var by=H-56;
+items=items.filter(function(it){
+it.y+=it.vy;it.rot+=0.02;
+if(it.y>by-14&&it.y<by+26&&Math.abs(it.x-basketX)<52){
+if(it.bad){lives--;score=Math.max(0,score-30);}
+else score+=it.e==='☕'?20:10;
+updateBar();
+if(lives<=0){finish('💣 被老板催到崩溃了……');}
+return false;
+}
+return it.y<H+30;
+});
+updateBar();draw();
+if(playing)raf=requestAnimationFrame(loop);
+}
+function draw(){
+ctx.clearRect(0,0,W,H);
+ctx.font='15px sans-serif';ctx.fillStyle='#c9a68c';ctx.textAlign='center';
+ctx.fillText('— 晚晴的办公桌 —',W/2,26);
+items.forEach(function(it){
+ctx.save();ctx.translate(it.x,it.y);ctx.rotate(Math.sin(it.rot)*0.25);
+ctx.font='30px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ctx.fillText(it.e,0,0);ctx.restore();
+if(it.bad){ctx.font='11px sans-serif';ctx.fillStyle='#d9534f';ctx.fillText('催！',it.x,it.y-24);}
+});
+/* 晚晴 + 文件筐 */
+ctx.font='44px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ctx.fillText('👩🏻‍💼',basketX,H-78);
+ctx.fillStyle='#e88ca0';
+ctx.beginPath();ctx.roundRect(basketX-52,H-56,104,34,10);ctx.fill();
+ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';
+ctx.fillText('文件筐',basketX,H-38);
+}
+function setX(e){
+var r=cv.getBoundingClientRect();
+var cx=e.touches?e.touches[0].clientX:e.clientX;
+basketX=Math.max(52,Math.min(W-52,(cx-r.left)/r.width*W));
+}
+cv.addEventListener('mousemove',setX);
+cv.addEventListener('touchstart',function(e){e.preventDefault();setX(e);},{passive:false});
+cv.addEventListener('touchmove',function(e){e.preventDefault();setX(e);},{passive:false});
+document.getElementById('restart').onclick=reset;
+document.getElementById('copy').onclick=function(){
+var t='我在「AI秘书打工日」拿了 '+score+' 分，段位！来 peach.loc.cc 挑战我，截图发抖音 @AI秘书晚晴';
+if(navigator.clipboard)navigator.clipboard.writeText(t);
+this.textContent='已复制 ✓';
+};
+reset();
+</script>
+</body>
+</html>

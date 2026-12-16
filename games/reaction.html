@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>晚晴的反应挑战 · peach 小游戏</title>
+<style>
+  :root{--ink:#2b2118;--peach-deep:#c75b74;--cream:#fdf6ee;--muted:#8a7663}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#fbe3e8,transparent),var(--cream);color:var(--ink);touch-action:manipulation}
+  main{max-width:440px;margin:0 auto;padding:20px 16px 48px;text-align:center}
+  a.back{color:var(--peach-deep);text-decoration:none;font-size:14px}
+  h1{font-size:28px;margin:10px 0 4px}
+  .tip{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .score{background:#fff;border:1px solid #f3e2d3;border-radius:12px;padding:8px 14px;font-weight:700;font-size:14px}
+  button{background:var(--peach-deep);color:#fff;border:0;border-radius:12px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer}
+  #pad{height:340px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+       cursor:pointer;user-select:none;color:#fff;padding:20px;transition:background .1s}
+  #pad.idle{background:linear-gradient(145deg,#e88ca0,#c75b74)}
+  #pad.wait{background:#d9534f}
+  #pad.go{background:#3fae6a}
+  #pad .big{font-size:30px;font-weight:800;line-height:1.4}
+  #pad .small{font-size:15px;opacity:.9;margin-top:8px;line-height:1.6}
+  #history{margin-top:16px;color:var(--muted);font-size:14px;line-height:1.8}
+  #card{display:none;margin-top:16px;background:linear-gradient(145deg,#fff5f7,#fdeeda);border:2px dashed #e88ca0;border-radius:18px;padding:22px 16px}
+  #card .rank{font-size:26px;font-weight:800;color:var(--peach-deep)}
+  #card .detail{color:var(--muted);margin:8px 0 14px;line-height:1.7}
+  #card .share{font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../index.html">← 返回首页</a>
+  <h1>⚡ 晚晴的反应挑战</h1>
+  <p class="tip">晚晴亲测 210ms，你能比 AI 秘书更快吗？变绿瞬间立刻点！</p>
+  <div class="bar">
+    <div class="score">最佳 <span id="best">—</span></div>
+    <button id="restart">重开</button>
+  </div>
+  <div id="pad" class="idle">
+    <div class="big" id="big">点这里开始</div>
+    <div class="small" id="small">变绿之前千万别点哦</div>
+  </div>
+  <div id="history"></div>
+  <div id="card">
+    <div>🏆 反应段位</div>
+    <div class="rank" id="rank"></div>
+    <div class="detail" id="detail"></div>
+    <div class="share">📸 截图发抖音 @AI秘书晚晴<br>看看谁的手速最快！</div>
+    <p><button id="copy">复制挑战文案</button></p>
+  </div>
+</main>
+<script>
+var pad=document.getElementById('pad'),big=document.getElementById('big'),small=document.getElementById('small');
+var state='idle',timer,greenAt,best=null,results=[];
+function setPad(cls,b,s){pad.className=cls;big.textContent=b;small.textContent=s;}
+function rankOf(ms){
+  if(ms<170)return '👑 闪电侠 · 比晚晴还快';
+  if(ms<210)return '🥇 电竞选手';
+  if(ms<260)return '🥈 手速达人';
+  if(ms<330)return '🥉 正常人类';
+  if(ms<450)return '🐢 慢动作选手';
+  return '😴 刚睡醒吗';
+}
+function comment(ms){
+  if(ms<180)return '⚡ 这是电竞选手的手速吧！';
+  if(ms<230)return '🔥 非常快，超过大多数人了！';
+  if(ms<300)return '👍 不错，平均水平以上。';
+  if(ms<400)return '🙂 还行，再试一次能更快。';
+  return '🐢 是不是走神了？再来！';
+}
+function start(){
+  state='wait';
+  setPad('wait','等变绿……','忍住，现在点就犯规啦');
+  timer=setTimeout(function(){
+    state='go';greenAt=performance.now();
+    setPad('go','点！！！','');
+  },1200+Math.random()*2800);
+}
+pad.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  if(state==='idle'||state==='done'){start();return;}
+  if(state==='wait'){
+    clearTimeout(timer);state='done';
+    setPad('idle','太早啦！😅','还没变绿呢，点这里重新来');
+    return;
+  }
+  if(state==='go'){
+    var ms=Math.round(performance.now()-greenAt);
+    state='done';results.unshift(ms);
+    if(best===null||ms<best){best=ms;document.getElementById('best').textContent=best+' ms';}
+    setPad('idle',ms+' ms',comment(ms)+' 点这里再来一次');
+    document.getElementById('history').textContent=
+      '最近成绩：'+results.slice(0,5).map(function(r){return r+'ms';}).join(' · ');
+    document.getElementById('rank').textContent=rankOf(best);
+    document.getElementById('detail').innerHTML=
+      '最佳成绩 <b>'+best+' ms</b>（晚晴亲测 210 ms）<br>peach.loc.cc · 晚晴的反应挑战';
+    document.getElementById('card').style.display='block';
+  }
+});
+document.getElementById('restart').onclick=function(){
+  clearTimeout(timer);state='idle';best=null;results=[];
+  document.getElementById('best').textContent='—';
+  document.getElementById('history').textContent='';
+  document.getElementById('card').style.display='none';
+  setPad('idle','点这里开始','变绿之前千万别点哦');
+};
+document.getElementById('copy').onclick=function(){
+  if(best===null)return;
+  var t='我在「晚晴的反应挑战」测出 '+best+'ms，段位【'+rankOf(best)+'】！来 peach.loc.cc 挑战，截图发抖音 @AI秘书晚晴';
+  if(navigator.clipboard)navigator.clipboard.writeText(t);
+  this.textContent='已复制 ✓';
+};
+</script>
+</body>
+</html>

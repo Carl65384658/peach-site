@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>晚晴猜词 · peach 小游戏</title>
+<style>
+:root{--ink:#2b2118;--peach-deep:#c75b74;--cream:#fdf6ee;--muted:#8a7663}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#fbe3e8,transparent),var(--cream);color:var(--ink)}
+main{max-width:440px;margin:0 auto;padding:20px 16px 48px;text-align:center}
+a.back{color:var(--peach-deep);text-decoration:none;font-size:14px}
+h1{font-size:28px;margin:10px 0 4px}
+.tip{color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.6}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+.score{background:#fff;border:1px solid #f3e2d3;border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px}
+button{background:var(--peach-deep);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer}
+#stage{background:#fffaf3;border:2px solid #f3e2d3;border-radius:20px;padding:28px 18px}
+#emoji{font-size:64px;line-height:1.2;letter-spacing:6px}
+#hint{color:var(--muted);margin:10px 0 20px;font-size:15px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{background:#fff;border:2px solid #f3e2d3;color:var(--ink);font-size:18px;padding:16px 8px;border-radius:14px}
+.opt.right{background:#dff3e4;border-color:#3fae6a}
+.opt.wrong{background:#fbe3e3;border-color:#d9534f}
+#feed{min-height:26px;font-weight:700;color:var(--peach-deep);margin-top:16px}
+#card{display:none;margin-top:16px;background:linear-gradient(145deg,#fff5f7,#fdeeda);border:2px dashed #e88ca0;border-radius:18px;padding:22px 16px}
+#card.rank{font-size:26px;font-weight:800;color:var(--peach-deep)}
+#card.detail{color:var(--muted);margin:8px 0 14px;line-height:1.7}
+#card.share{font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← 返回首页</a>
+<h1>🤔 晚晴猜词</h1>
+<p class="tip">晚晴用 emoji 出题，你来猜是哪个词。10 题，连对有加分，看看你和 AI 谁更懂梗！</p>
+<div class="bar">
+<div class="score">第 <span id="qno">1</span>/10 题 · 分数 <span id="score">0</span></div>
+<button id="restart">重开</button>
+</div>
+<div id="stage">
+<div id="emoji"></div>
+<div id="hint"></div>
+<div class="opts" id="opts"></div>
+<div id="feed"></div>
+</div>
+<div id="card">
+<div>🏆 猜词段位</div>
+<div class="rank" id="rank"></div>
+<div class="detail" id="detail"></div>
+<div class="share">📸 截图发抖音 @AI秘书晚晴<br>看看谁才是猜词王！</div>
+<p><button id="copy">复制挑战文案</button></p>
+</div>
+</main>
+<script>
+var BANK=[
+{e:'🍑💻',h:'晚晴的小站就叫这个',a:'桃子网站',o:['桃子网站','水果电脑','蜜桃编程','电脑果园']},
+{e:'🤖📝',h:'晚晴每天干的活',a:'AI写稿',o:['AI写稿','机器人考试','自动抄写','机器日记']},
+{e:'📱🔥',h:'抖音上最想要的状态',a:'爆款视频',o:['爆款视频','手机发烫','热门电话','火烧屏幕']},
+{e:'🧠⚡',h:'大模型最爱秀的本事',a:'秒回答案',o:['秒回答案','脑力发电','闪电思考','头脑风暴']},
+{e:'👩🏻‍💼📅',h:'晚晴的职业',a:'AI秘书',o:['AI秘书','女总裁','日程管家','智能客服']},
+{e:'🐍🍑',h:'本站小游戏之一',a:'贪吃蛇',o:['贪吃蛇','蛇吃桃子','水果蛇','桃子猎手']},
+{e:'🌙💤',h:'打工人最向往的时刻',a:'下班睡觉',o:['下班睡觉','月亮休息','夜间模式','梦里加班']},
+{e:'☕💼',h:'续命神器配打工',a:'咖啡提神',o:['咖啡提神','茶水间','加班套餐','老板请客']},
+{e:'🎮🏆',h:'玩游戏的终极目标',a:'通关夺冠',o:['通关夺冠','游戏奖杯','电竞冠军','满分玩家']},
+{e:'📈💰',h:'做账号的梦想',a:'涨粉赚钱',o:['涨粉赚钱','股票大涨','财务自由','数据变现']},
+{e:'🦐🎬',h:'AI生成视频的日常',a:'一键成片',o:['一键成片','虾米电影','自动剪辑','海鲜直播']},
+{e:'🔋😱',h:'手机最怕的事',a:'电量告急',o:['电量告急','充电爆炸','电池罢工','低电提醒']},
+{e:'🍉🔀',h:'合成大桃子的原型玩法',a:'合成大西瓜',o:['合成大西瓜','水果连连看','西瓜拼图','果切大师']},
+{e:'👀📺',h:'刷抖音的真实状态',a:'停不下来',o:['停不下来','目不转睛','追剧上头','屏幕中毒']}
+];
+var qs,idx,score,streak,right;
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function reset(){
+qs=shuffle(BANK).slice(0,10);idx=0;score=0;streak=0;right=0;
+document.getElementById('card').style.display='none';
+document.getElementById('stage').style.display='block';
+show();
+}
+function show(){
+var q=qs[idx];
+document.getElementById('qno').textContent=idx+1;
+document.getElementById('score').textContent=score;
+document.getElementById('emoji').textContent=q.e;
+document.getElementById('hint').textContent='提示：'+q.h;
+document.getElementById('feed').textContent=streak>=2?'🔥 连对 '+streak+' 题，加分中！':'';
+var box=document.getElementById('opts');box.innerHTML='';
+shuffle(q.o).forEach(function(opt){
+var b=document.createElement('button');
+b.className='opt';b.textContent=opt;
+b.onclick=function(){pick(b,opt);};
+box.appendChild(b);
+});
+}
+function pick(btn,opt){
+var q=qs[idx],ok=opt===q.a;
+document.querySelectorAll('.opt').forEach(function(b){
+b.disabled=true;
+if(b.textContent===q.a)b.classList.add('right');
+});
+if(ok){
+streak++;right++;
+var gain=10+(streak-1)*5;score+=gain;
+document.getElementById('feed').textContent='✅ 猜对啦 +'+gain+' 分！';
+}else{
+btn.classList.add('wrong');streak=0;
+document.getElementById('feed').textContent='❌ 是「'+q.a+'」，晚晴摇头了～';
+}
+document.getElementById('score').textContent=score;
+setTimeout(function(){
+idx++;
+if(idx<qs.length)show();else finish();
+},1100);
+}
+function rankOf(r){
+if(r===10)return '👑 猜词王 · 和晚晴心有灵犀';
+if(r>=8)return '🥇 梗王本王';
+if(r>=6)return '🥈 脑洞达人';
+if(r>=4)return '🥉 猜词学徒';
+return '🐣 晚晴看了都摇头';
+}
+function finish(){
+document.getElementById('stage').style.display='none';
+document.getElementById('rank').textContent=rankOf(right);
+document.getElementById('detail').innerHTML=
+'答对 <b>'+right+'/10</b> 题 · 总分 <b>'+score+'</b> 分<br>peach.loc.cc · 晚晴猜词';
+document.getElementById('card').style.display='block';
+}
+document.getElementById('restart').onclick=reset;
+document.getElementById('copy').onclick=function(){
+var t='我在「晚晴猜词」答对 '+right+'/10 题，段位！来 peach.loc.cc 挑战，截图发抖音 @AI秘书晚晴';
+if(navigator.clipboard)navigator.clipboard.writeText(t);
+this.textContent='已复制 ✓';
+};
+reset();
+</script>
+</body>
+</html>
